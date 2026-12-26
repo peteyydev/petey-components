@@ -5,7 +5,7 @@ A dark mode switch with a sun on it. There are two versions. Each is one JavaScr
 | | File | What he does | Size |
 | --- | --- | --- | --- |
 | **From the video** | `sun-switch.js` | Says no, pretends to be asleep, puts sunglasses on, gets angry and punches your cursor. He goes to bed on the fourth click. | 31 KB |
-| **Simple** | `sun-switch-simple.js` | One click for dark, one click for light. He hops off the hill to go to bed. | 11 KB |
+| **Simple** | `sun-switch-simple.js` | One click for dark, one click for light. He waves when you hover, hops off the hill to go to bed, and the moon snores. | 16 KB |
 
 Open `demo.html` in a browser to try both.
 
