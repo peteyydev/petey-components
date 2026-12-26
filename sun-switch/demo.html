@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sun-switch</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; font: 450 16px/1.5 -apple-system, Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  section { --night: #0b0b10; position: relative; overflow: hidden; display: grid; place-content: center; justify-items: center; gap: 28px; padding: 48px 24px; text-align: center; background: #fff; color: #111114; }
+  section + section { border-left: 1px solid #e8e8ec; }
+  section[data-theme=dark] { background: #0b0b10; color: #f4f4f6; border-color: #23232b; }
+  h2 { font-size: 20px; font-weight: 600; letter-spacing: -.02em; }
+  code { font: 14px/1.5 ui-monospace, Menlo, monospace; color: #6b6b76; }
+  [data-theme=dark] code { color: #9a9aa6; }
+  sun-switch, sun-switch-simple { width: 170px; }
+  #simple { transition: background-color .35s ease, color .35s ease; }
+  @media (max-width: 700px) { body { grid-template-columns: 1fr; } section + section { border-left: 0; border-top: 1px solid #e8e8ec; } }
+</style>
+</head>
+<body>
+  <section id="video" data-theme="light">
+    <h2>The one from the video</h2>
+    <sun-switch stubborn page="#video"></sun-switch>
+    <code>&lt;sun-switch stubborn&gt;</code>
+  </section>
+  <section id="simple" data-theme="light">
+    <h2>The simple one</h2>
+    <sun-switch-simple page="#simple"></sun-switch-simple>
+    <code>&lt;sun-switch-simple&gt;</code>
+  </section>
+  <script src="sun-switch.js"></script>
+  <script src="sun-switch-simple.js"></script>
+</body>
+</html>
