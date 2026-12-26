@@ -16,6 +16,15 @@
 
   const cloud = (x, y, s, c) => `<path class="${c}" transform="translate(${x} ${y}) scale(${s})" d="M-15 9a7 7 0 0 1-1-14 10 10 0 0 1 19-3 8.5 8.5 0 0 1 11 4 6 6 0 0 1 3 13z"/>`;
 
+  // an arm or a leg: the dark outline first, then the colour on top of it
+  const limb = (d, w, end) => `<path d="${d}" fill="none" stroke="#3b2116" stroke-width="${w + 4.3}"/>${end(2.1, '#3b2116')}<path d="${d}" fill="none" stroke="#ffd83d" stroke-width="${w}"/>${end(0, '#ffd83d')}`;
+  const arm = `<g class="arm">${limb('M22.6 6Q41.5-3.7 36.9 17', 4.4, (e, c) => `<g fill="${c}"><circle cx="36.9" cy="17" r="${4.6 + e}"/><ellipse cx="33.9" cy="12.6" rx="${2.2 + e}" ry="${3.6 + e}" transform="rotate(-29 33.9 12.6)"/></g>`)}</g>`;
+  const leg = `<g class="leg">${limb('M9.4 22Q11 32 9.9 41.5', 4.6, (e, c) => `<ellipse cx="12.5" cy="41.8" rx="${6 + e}" ry="${3.1 + e}" fill="${c}"/>`)}</g>`;
+  const paw = (x, y) => `<g transform="translate(${x} ${y})"><ellipse rx="7.2" ry="5.8" fill="#f1f0cf" stroke="#160f33" stroke-width="2.4"/><path d="M-1.8 1v3M1.8 1v3" stroke="#160f33" stroke-width="1.4" stroke-linecap="round"/></g>`;
+
+  const hill = `<path class="near ink" d="M-9 129V100Q108 80 225 100V129z"/>
+          <path class="grass" d="M28 107l-1-5M31 107l1.5-5.5M86 110l-1-4.5M89 110l1.5-5.5M126 102l-1-4.5M129 102l1.5-5.5M180 107l-1-5M183 107l1.5-5.5"/>`;
+
   const css = `
     :host { display: inline-block; width: 124px; aspect-ratio: 216 / 120; vertical-align: middle; -webkit-tap-highlight-color: transparent; }
     button { all: unset; display: block; width: 100%; height: 100%; border-radius: 999px; cursor: pointer; touch-action: manipulation; transition: transform .16s cubic-bezier(.23, 1, .32, 1); }
@@ -34,20 +43,36 @@
     [aria-checked=true] .cloud { fill: #7c56b4; } [aria-checked=true] .far { fill: #3f5f7a; } [aria-checked=true] .near { fill: #2c4a63; }
     [aria-checked=true] .trunk { fill: #a78fc4; } [aria-checked=true] .tree { fill: #a24f9c; } [aria-checked=true] .grass { stroke: #1d3350; } [aria-checked=true] .stars { opacity: 1; }
 
-    .sun, .moon, .rays { transform-box: view-box; }
-    .sun, [aria-checked=true] .moon { transform: none; }
-    [aria-checked=true] .sun { transform: translate(44px, 96px); }
-    .moon { transform: translate(-44px, 78px); }
-    .rays { transform-origin: 0 0; } [aria-checked=true] .rays { transform: rotate(120deg); }
+    /* he stands on the hill. on the way to bed he hops off it, and the front copy of the hill shows up while he's in the air */
+    .sun, .hop, .moon, .paws, .rays, .arm, .leg { transform-box: view-box; transform-origin: 0 0; }
+    .arm { transform-origin: 22.6px 6px; }
+    .front { opacity: 0; }
+    .moon { transform: translate(-44px, 78px); } .paws { transform: translateY(42px); }
+    [aria-checked=true] .front { opacity: 1; }
+    [aria-checked=true] .sun { transform: translateX(44px); } [aria-checked=true] .hop { transform: translateY(100px); }
+    [aria-checked=true] .arm { transform: rotate(-78deg); } [aria-checked=true] .leg { transform: translate(2px, -4px); }
+    [aria-checked=true] .rays { transform: rotate(120deg); }
+    [aria-checked=true] .moon, [aria-checked=true] .paws { transform: none; }
 
     /* off until the first paint, so a page that loads dark just is dark */
-    .ready .sun, .ready .moon, .ready .rays { transition: transform .45s cubic-bezier(.65, .05, .36, 1); }
+    .ready .moon, .ready .rays { transition: transform .45s cubic-bezier(.65, .05, .36, 1); }
+    .ready .sun { transition: transform .45s cubic-bezier(.4, 0, .6, 1); }
+    .ready .arm, .ready .leg { transition: transform .2s cubic-bezier(.23, 1, .32, 1) .3s; }
+    .ready .hop { transition: transform .45s cubic-bezier(.2, 1.6, .5, 1); }
+    .ready .paws { transition: transform .2s cubic-bezier(.65, .05, .36, 1); }
+    .ready .front { transition: opacity 0s .22s; }
+    .ready[aria-checked=true] .arm, .ready[aria-checked=true] .leg { transition-delay: 0s; }
+    .ready[aria-checked=true] .hop { transition-timing-function: cubic-bezier(.45, -.45, .8, .55); }
+    .ready[aria-checked=true] .paws { transition: transform .28s cubic-bezier(.34, 1.4, .64, 1) .3s; }
+    .ready[aria-checked=true] .front { transition-delay: .11s; }
     .ready :is(.lip, .edge, .ink, .sky, .sky2, .sky3, .cloud, .far, .near, .trunk, .tree, .grass, .stars) { transition: fill .35s ease, stroke .35s ease, opacity .35s ease; }
 
     @media (prefers-reduced-motion: reduce) {
-      button, .ready .rays { transition: none; } button:active, [aria-checked=true] .rays { transform: none; }
-      [aria-checked=true] .sun, .moon { transform: none; opacity: 0; } [aria-checked=true] .moon { opacity: 1; }
-      .ready .sun, .ready .moon { transition: opacity .2s ease; }
+      button, .ready .rays { transition: none; } button:active { transform: none; }
+      .sun, .hop, .arm, .leg, .rays, .moon, .paws { transform: none !important; transition: none !important; }
+      .front { display: none; }
+      .moon, .paws, [aria-checked=true] .sun { opacity: 0; } [aria-checked=true] :is(.moon, .paws) { opacity: 1; }
+      .ready :is(.sun, .moon, .paws) { transition: opacity .2s ease !important; }
     }`;
 
   const art = `
@@ -64,16 +89,6 @@
         <path class="trunk ink" d="M105 70h6v20h-6z"/>
         <path class="tree ink" d="M99 70a6.5 6.5 0 0 1-3-11 6.5 6.5 0 0 1 6-9 7 7 0 0 1 12 0 6.5 6.5 0 0 1 6 9 6.5 6.5 0 0 1-3 11 7 7 0 0 1-9 2 7 7 0 0 1-9-2z"/>
 
-        <g class="sun">
-          <g transform="translate(50 50)"><path class="rays" d="${rays}" fill="#ffa62b" stroke="#3b2116" stroke-width="2.6" stroke-linejoin="round"/></g>
-          <circle cx="50" cy="50" r="27.5" fill="#ffd83d" stroke="#3b2116" stroke-width="3"/>
-          <path d="M33 38q4-7 11-9" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="4" stroke-linecap="round"/>
-          <g fill="#ff8f6b"><ellipse cx="32.5" cy="56.5" rx="4.6" ry="2.8"/><ellipse cx="67.5" cy="56.5" rx="4.6" ry="2.8"/></g>
-          <g fill="#24120c"><ellipse cx="38.5" cy="48.5" rx="2.9" ry="3.9"/><ellipse cx="61.5" cy="48.5" rx="2.9" ry="3.9"/></g>
-          <g fill="#fff"><circle cx="37.6" cy="47" r="1.1"/><circle cx="60.6" cy="47" r="1.1"/></g>
-          <path d="M45 56.5q5 5 10 0" fill="none" stroke="#24120c" stroke-width="2.6" stroke-linecap="round"/>
-        </g>
-
         <g class="moon">
           <g transform="translate(164 70) rotate(5)">
             <circle r="28.6" fill="#f1f0cf" stroke="#160f33" stroke-width="3"/>
@@ -86,8 +101,22 @@
           </g>
         </g>
 
-        <path class="near ink" d="M-9 129V100Q108 80 225 100V129z"/>
-        <path class="grass" d="M28 107l-1-5M31 107l1.5-5.5M86 110l-1-4.5M89 110l1.5-5.5M126 102l-1-4.5M129 102l1.5-5.5M180 107l-1-5M183 107l1.5-5.5"/>
+        ${hill}
+
+        <g class="sun"><g class="hop">
+          <g transform="translate(50 50)"><path class="rays" d="${rays}" fill="#ffa62b" stroke="#3b2116" stroke-width="2.6" stroke-linejoin="round"/>
+            <g transform="scale(-1 1)">${leg}${arm}</g>${leg}${arm}
+          </g>
+          <circle cx="50" cy="50" r="27.5" fill="#ffd83d" stroke="#3b2116" stroke-width="3"/>
+          <path d="M33 38q4-7 11-9" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="4" stroke-linecap="round"/>
+          <g fill="#ff8f6b"><ellipse cx="32.5" cy="56.5" rx="4.6" ry="2.8"/><ellipse cx="67.5" cy="56.5" rx="4.6" ry="2.8"/></g>
+          <g fill="#24120c"><ellipse cx="38.5" cy="48.5" rx="2.9" ry="3.9"/><ellipse cx="61.5" cy="48.5" rx="2.9" ry="3.9"/></g>
+          <g fill="#fff"><circle cx="37.6" cy="47" r="1.1"/><circle cx="60.6" cy="47" r="1.1"/></g>
+          <path d="M45 56.5q5 5 10 0" fill="none" stroke="#24120c" stroke-width="2.6" stroke-linecap="round"/>
+        </g></g>
+
+        <g class="front">${hill}</g>
+        <g class="paws">${paw(147, 92.2)}${paw(181, 94.8)}</g>
       </g>
       <rect class="edge" width="216" height="120" rx="60"/>
     </svg>`;
