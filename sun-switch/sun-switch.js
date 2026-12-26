@@ -70,7 +70,7 @@ class Sun{
   if(S.set>.95&&T%1.5<dt)S.zs.push(T);S.zs=S.set>.6?S.zs.filter(p=>T-p<2.8):[];if(S.heat>.75&&T%.13<dt)S.steam.push([T,Math.floor(T/.13)%2?1:-1]);S.steam=S.steam.filter(p=>T-p[0]<.7)}
  end(){this.act=null;this.shake=0;this.flex=0}
 
- draw(g,px=1){const S=this,T=S.t,n=S.night,h=S.heat,lw=Math.max(2.5,1.25/px),small=px<.5,sky=(d,k,hot)=>css(blend(blend(d,blend(DUSK,hot,cl((h-.35)*1.8)),io((h-.24)/.16)),k,n)),ink=css(blend(INK,NINK,n)),edge=css(blend(INK,'#7a62cf',n));g.lineJoin=g.lineCap='round';
+ draw(g,px=1){const S=this,T=S.t,n=S.night,h=S.heat,lw=Math.max(2.5,1.25/px),small=px<.25,sky=(d,k,hot)=>css(blend(blend(d,blend(DUSK,hot,cl((h-.35)*1.8)),io((h-.24)/.16)),k,n)),ink=css(blend(INK,NINK,n)),edge=css(blend(INK,'#7a62cf',n));g.lineJoin=g.lineCap='round';
   const pill=(e=0)=>{g.beginPath();g.roundRect(-e,-e,TW+2*e,TH+2*e,TH/2+e)},blob=(x,y,r,f)=>{g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=f;g.fill()};
   if(S.lost&&n>.5){pill();g.fillStyle=NIGHT;g.fill();return}
   // a thick lip under it, so it sits on the page
